@@ -40,8 +40,11 @@ def main():
     print(f"Sending inference request to model: {model}")
     response = inference_client.responses.create(
         model=model,
-        instructions="You are a helpful assistant for Caldova, Microsoft's fictional global pharmaceutical company. Respond concisely and do not provide medical advice.",
-        input="How could Caldova use Microsoft Foundry to understand consumer sentiment about its products? Answer in one sentence.",
+        #instructions="You are a helpful assistant for Caldova, Microsoft's fictional global pharmaceutical company. Respond concisely and do not provide medical advice.",
+        #input="How could Caldova use Microsoft Foundry to understand consumer sentiment about its products? Answer in one sentence.",
+        instructions="You are a Caldova consumer engagement assistant. Use plain language. Responses must be concise, max 2 sentences. Do not provide medical advice.",
+        input="Summarize two ways consumer feedback analysis could help Caldova."
+       
     )
 
     # --- Process response ---
@@ -56,6 +59,16 @@ def main():
         f"(input: {response.usage.input_tokens}, "
         f"output: {response.usage.output_tokens})"
     )
+
+    follow_up = inference_client.responses.create(
+            model=model,
+                previous_response_id=response.id,
+                    input="Which of those uses would be safest to prototype first, and why?",
+    )
+
+    print(follow_up.output_text)
+    print(f"Status: {follow_up.status}")
+    
 
 
 if __name__ == "__main__":
